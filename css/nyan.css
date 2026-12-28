@@ -1,0 +1,27 @@
+/* Opening menu: Nyan Cat background, stats pills, audio toggle, How-To modal */
+#start-screen { background: rgba(5,5,12,.42); backdrop-filter: blur(2px); overflow: hidden; }
+.menu-stats-bar { display: flex; gap: 16px; justify-content: center; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+.menu-stat-pill { background: rgba(15,23,42,.78); border: 1px solid rgba(0,243,255,.35); border-radius: 12px; padding: 8px 18px; font-family: 'Orbitron', sans-serif; font-size: .85rem; font-weight: 700; letter-spacing: 1.5px; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 14px rgba(0,243,255,.15); }
+.menu-audio-btn { margin-top: 18px; background: rgba(15,23,42,.75); border: 1px solid rgba(255,0,127,.55); color: #ff66b2; font-family: 'Orbitron', sans-serif; font-size: .78rem; font-weight: 700; letter-spacing: 2px; padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: all .2s ease; box-shadow: 0 0 14px rgba(255,0,127,.2); }
+.menu-audio-btn:hover { background: rgba(255,0,127,.2); color: #fff; transform: scale(1.04); }
+.menu-audio-btn.active { border-color: #00f3ff; color: #00f3ff; box-shadow: 0 0 14px rgba(0,243,255,.3); }
+.nyan-bg-wrapper { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: #0c3d72; }
+.nyan-svg-scene { width: 100%; height: 100%; object-fit: cover; opacity: .72; image-rendering: pixelated; }
+@keyframes nyanBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes nyanHeadBob { 0%,100% { transform: translate(0,0); } 50% { transform: translate(2px,-3px); } }
+@keyframes nyanTailWag { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(18deg); } }
+@keyframes nyanFeetMove { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+@keyframes nyanRainbowWave { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes nyanStarTwinkle { 0%,100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes nyanStarDrift { from { transform: translateX(0); } to { transform: translateX(-320px); } }
+.nyan-cat-body { animation: nyanBob .36s steps(2,end) infinite; }
+.nyan-cat-head { animation: nyanHeadBob .36s steps(2,end) infinite; }
+.nyan-cat-tail { transform-origin: 120px 92px; animation: nyanTailWag .36s steps(2,end) infinite; }
+.nyan-cat-feet { animation: nyanFeetMove .36s steps(2,end) infinite; }
+.nyan-rainbow-seg-a { animation: nyanRainbowWave .36s steps(2,end) infinite; }
+.nyan-rainbow-seg-b { animation: nyanRainbowWave .36s steps(2,end) infinite reverse; }
+.nyan-star { transform-box: fill-box; transform-origin: center; animation: nyanStarTwinkle 1.1s steps(3,end) infinite; }
+.nyan-star-layer { animation: nyanStarDrift 3.6s linear infinite; }
+.nyan-bg-scrim { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(5,5,14,.22) 0%, rgba(5,5,14,.72) 100%); pointer-events: none; z-index: 1; }
+#start-screen > *:not(.nyan-bg-wrapper):not(.nyan-bg-scrim) { position: relative; z-index: 2; }
+#howto-modal .modal-card { background: rgba(10,14,28,.94); border: 1px solid rgba(0,243,255,.45); border-radius: 18px; padding: 28px 24px; max-width: 720px; width: 100%; box-shadow: 0 0 40px rgba(0,243,255,.2); display: flex; flex-direction: column; align-items: center; }
