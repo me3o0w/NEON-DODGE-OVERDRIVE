@@ -148,11 +148,18 @@
 </div>
 <script>
 (() => {
+  const originalGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, options) {
+    if (type !== '2d') return originalGetContext.call(this, type, options);
+    return originalGetContext.call(this, type, { ...options, desynchronized: true });
+  };
+
   const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
   const AudioNodeCtor = window.AudioNode;
   if (!AudioContextCtor || !AudioNodeCtor) return;
 
   const downstream = new WeakMap();
+  const cleaned = new WeakSet();
   const originalConnect = AudioNodeCtor.prototype.connect;
   AudioNodeCtor.prototype.connect = function(destination, ...args) {
     let outputs = downstream.get(this);
@@ -165,6 +172,8 @@
   };
 
   const disconnectTree = (node) => {
+    if (cleaned.has(node)) return;
+    cleaned.add(node);
     for (const output of downstream.get(node) || []) {
       if (output !== node.context.destination) disconnectTree(output);
     }
@@ -174,7 +183,15 @@
     const originalCreate = AudioContextCtor.prototype[name];
     AudioContextCtor.prototype[name] = function(...args) {
       const source = originalCreate.call(this, ...args);
-      source.addEventListener('ended', () => disconnectTree(source), { once: true });
+      const cleanup = () => disconnectTree(source);
+      source.addEventListener('ended', cleanup, { once: true });
+      const originalStop = source.stop;
+      source.stop = function(when) {
+        const result = originalStop.call(this, when);
+        const stopAt = typeof when === 'number' ? when : this.context.currentTime;
+        setTimeout(cleanup, Math.max(0, (stopAt - this.context.currentTime) * 1000) + 30);
+        return result;
+      };
       return source;
     };
   };
