@@ -35,7 +35,7 @@
   <div id="boss-hud" class="hidden"><div class="hud-label" style="color:#ff0055;font-weight:700;">BOSS CORE</div><div class="boss-bar-bg"><div id="boss-bar-fill"></div></div></div>
   <div id="dash-hud" class="hidden"><span class="hud-label" style="color:#00f3ff;">DASH</span><div class="dash-bar-bg"><div id="dash-bar-fill"></div></div></div>
   <button id="mobile-dash-btn" class="hidden" aria-label="Dash">DASH</button>
-  <canvas id="gameCanvas"></canvas>
+  <canvas id="gameCanvas" style="contain: paint; will-change: transform;"></canvas>
 
   <div id="start-screen" class="overlay">
     <div id="nyan-bg-wrapper" class="nyan-bg-wrapper" aria-hidden="true">
@@ -146,6 +146,42 @@
     <button id="close-shop-btn" class="neon-btn" style="margin-top:8px;">BACK TO ARENA</button>
   </div>
 </div>
+<script>
+(() => {
+  const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  const AudioNodeCtor = window.AudioNode;
+  if (!AudioContextCtor || !AudioNodeCtor) return;
+
+  const downstream = new WeakMap();
+  const originalConnect = AudioNodeCtor.prototype.connect;
+  AudioNodeCtor.prototype.connect = function(destination, ...args) {
+    let outputs = downstream.get(this);
+    if (!outputs) {
+      outputs = [];
+      downstream.set(this, outputs);
+    }
+    if (!outputs.includes(destination)) outputs.push(destination);
+    return originalConnect.call(this, destination, ...args);
+  };
+
+  const disconnectTree = (node) => {
+    for (const output of downstream.get(node) || []) {
+      if (output !== node.context.destination) disconnectTree(output);
+    }
+    try { node.disconnect(); } catch {}
+  };
+  const patchSource = (name) => {
+    const originalCreate = AudioContextCtor.prototype[name];
+    AudioContextCtor.prototype[name] = function(...args) {
+      const source = originalCreate.call(this, ...args);
+      source.addEventListener('ended', () => disconnectTree(source), { once: true });
+      return source;
+    };
+  };
+  patchSource('createOscillator');
+  patchSource('createBufferSource');
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
